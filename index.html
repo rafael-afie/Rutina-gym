@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Rutina Gym</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap');
+  :root {
+    --bg:#0a0a0a; --surface:#141414; --card:#1c1c1c;
+    --accent:#e8ff4a; --accent2:#ff4a4a;
+    --text:#f0f0f0; --muted:#666; --border:#2a2a2a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+
+  .header{background:var(--surface);padding:20px 20px 14px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;}
+  .header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .logo{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;color:var(--accent);}
+  .semana-badge{background:var(--accent);color:#000;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;}
+
+  .day-selector{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;}
+  .day-selector::-webkit-scrollbar{display:none;}
+  .day-btn{flex-shrink:0;background:var(--card);border:1px solid var(--border);color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:8px 16px;border-radius:8px;cursor:pointer;transition:all 0.2s;}
+  .day-btn.active{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700;}
+
+  .main{padding:16px 16px 110px;}
+
+  .semana-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 16px;}
+  .semana-nav button{background:none;border:none;color:var(--accent);font-size:24px;cursor:pointer;padding:2px 10px;border-radius:6px;line-height:1;}
+  .semana-num{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent);letter-spacing:1px;text-align:center;}
+  .semana-label{font-size:11px;color:var(--muted);letter-spacing:0.5px;text-align:center;}
+
+  .loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;gap:16px;}
+  .spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loading p{color:var(--muted);font-size:14px;}
+
+  .ejercicio-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;transition:border-color 0.3s;}
+  .ejercicio-card.guardado{border-color:var(--accent);}
+
+  .ejercicio-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;}
+  .ejercicio-nombre{font-size:13px;font-weight:600;color:var(--text);line-height:1.4;flex:1;}
+  .check-icon{color:var(--accent);font-size:16px;margin-left:8px;opacity:0;transition:opacity 0.3s;flex-shrink:0;}
+  .ejercicio-card.guardado .check-icon{opacity:1;}
+
+  .ultimo-row{display:flex;gap:8px;margin-bottom:14px;}
+  .ultimo-chip{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 12px;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;}
+  .ultimo-chip .val{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--text);letter-spacing:1px;line-height:1;}
+  .ultimo-chip .lbl{font-size:10px;color:var(--muted);letter-spacing:0.5px;text-transform:uppercase;}
+  .ultimo-chip.highlight{border-color:var(--accent);}
+  .ultimo-chip.highlight .val{color:var(--accent);}
+
+  .input-row{display:flex;gap:10px;align-items:flex-end;}
+  .input-group{flex:1;display:flex;flex-direction:column;gap:5px;}
+  .input-group label{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:0.8px;text-transform:uppercase;}
+  .input-group input{background:var(--surface);border:1.5px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:18px;font-weight:600;padding:10px 12px;width:100%;outline:none;transition:border-color 0.2s;-webkit-appearance:none;}
+  .input-group input:focus{border-color:var(--accent);}
+  .input-group input::placeholder{color:var(--border);font-size:15px;}
+
+  .btn-ok{background:var(--surface);border:1.5px solid var(--accent);border-radius:8px;color:var(--accent);font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;padding:10px 16px;cursor:pointer;transition:all 0.2s;flex-shrink:0;}
+  .btn-ok:active{background:var(--accent);color:#000;transform:scale(0.95);}
+
+  .fab{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--accent);border:none;border-radius:50px;color:#000;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;padding:16px 44px;cursor:pointer;box-shadow:0 8px 32px rgba(232,255,74,0.25);transition:all 0.2s;z-index:50;white-space:nowrap;}
+  .fab:active{transform:translateX(-50%) scale(0.97);}
+  .fab:disabled{background:var(--border);color:var(--muted);box-shadow:none;cursor:default;}
+
+  .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:12px 24px;font-size:14px;color:var(--accent);font-weight:500;opacity:0;transition:all 0.3s;z-index:200;white-space:nowrap;pointer-events:none;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .error-box{background:rgba(255,74,74,0.1);border:1px solid var(--accent2);border-radius:12px;padding:16px;margin-bottom:16px;font-size:13px;color:var(--accent2);line-height:1.6;}
+  .no-data{text-align:center;padding:40px 20px;color:var(--muted);font-size:14px;}
+  .no-data .icon{font-size:40px;margin-bottom:12px;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">💪 RUTINA</div>
+    <div class="semana-badge" id="semana-badge">SEM 1</div>
+  </div>
+  <div class="day-selector" id="day-selector"></div>
+</div>
+
+<div class="main">
+  <div class="semana-nav">
+    <button onclick="cambiarSemana(-1)">‹</button>
+    <div>
+      <div class="semana-num" id="semana-titulo">SEMANA 1</div>
+      <div class="semana-label">TOCA OK PARA GUARDAR CADA EJERCICIO</div>
+    </div>
+    <button onclick="cambiarSemana(1)">›</button>
+  </div>
+  <div id="contenido">
+    <div class="loading"><div class="spinner"></div><p>Cargando rutina...</p></div>
+  </div>
+</div>
+
+<button class="fab" id="fab" disabled onclick="guardarTodo()">GUARDAR TODO</button>
+<div class="toast" id="toast"></div>
+
+<script>
+const SHEET_ID = '1AfFPMVRGdaZLdYrAbubzOgMvwDDbywPIMqmqO6Sz7vE';
+const API_KEY  = 'AIzaSyBOlsOMe0hlfp5IaBxdCKtP_TPs6vZ5B1U';
+const SHEET    = 'Gym';
+
+const DIAS = [
+  { label:'1 · Lunes',     filas:[3,4,5,6,7,8] },
+  { label:'2 · Martes',    filas:[11,12,13,14,15,16] },
+  { label:'3 · Miércoles', filas:[19,20,21,22,23,24] },
+  { label:'4 · Jueves',    filas:[27,28,29,30,31,32] },
+  { label:'5 · Viernes',   filas:[35,36,37,38] },
+];
+
+let diaIdx=0, semana=1, hoja=[], pendientes={};
+
+function colPeso(s){return 1+(s-1)*2;}
+function colReps(s){return 2+(s-1)*2;}
+
+function colLetra(n){
+  n+=1; let s='';
+  while(n>0){let r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26);}
+  return s;
+}
+
+function rangoA1(fila,col){return `${SHEET}!${colLetra(col)}${fila+1}`;}
+
+async function cargarHoja(){
+  try{
+    const url=`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${SHEET}?key=${API_KEY}`;
+    const r=await fetch(url);
+    if(!r.ok) throw new Error(`HTTP ${r.status}`);
+    const d=await r.json();
+    hoja=d.values||[];
+    renderizar();
+  }catch(e){
+    document.getElementById('contenido').innerHTML=
+      `<div class="error-box">⚠️ No se pudo cargar la hoja.<br><br>${e.message}<br><br>Verifica que la API key esté activa y la hoja sea pública.</div>`;
+  }
+}
+
+function getUltimo(filaIdx){
+  const fila=hoja[filaIdx]||[];
+  for(let s=semana-1;s>=1;s--){
+    const p=fila[colPeso(s)], r=fila[colReps(s)];
+    if(p&&p!==''&&r&&r!=='') return {peso:p,reps:r};
+  }
+  return {peso:'--',reps:'--'};
+}
+
+function renderizar(){
+  document.getElementById('semana-badge').textContent=`SEM ${semana}`;
+  document.getElementById('semana-titulo').textContent=`SEMANA ${semana}`;
+
+  document.getElementById('day-selector').innerHTML=DIAS.map((d,i)=>
+    `<button class="day-btn${i===diaIdx?' active':''}" onclick="seleccionarDia(${i})">${d.label}</button>`
+  ).join('');
+
+  const dia=DIAS[diaIdx];
+  let html='';
+  pendientes={};
+
+  for(const filaIdx of dia.filas){
+    const fila=hoja[filaIdx]||[];
+    const nombre=fila[0];
+    if(!nombre||nombre.trim()==='') continue;
+
+    const ultimo=getUltimo(filaIdx);
+    const pesoActual=fila[colPeso(semana)]||'';
+    const repsActual=fila[colReps(semana)]||'';
+    const yaGuardado=pesoActual!==''&&repsActual!=='';
+
+    html+=`
+    <div class="ejercicio-card${yaGuardado?' guardado':''}" id="card-${filaIdx}">
+      <div class="ejercicio-header">
+        <div class="ejercicio-nombre">${nombre}</div>
+        <span class="check-icon">✓</span>
+      </div>
+      <div class="ultimo-row">
+        <div class="ultimo-chip${ultimo.peso!=='--'?' highlight':''}">
+          <span class="val">${ultimo.peso}</span>
+          <span class="lbl">Ant. Peso kg</span>
+        </div>
+        <div class="ultimo-chip${ultimo.reps!=='--'?' highlight':''}">
+          <span class="val">${ultimo.reps}</span>
+          <span class="lbl">Ant. Reps</span>
+        </div>
+      </div>
+      <div class="input-row">
+        <div class="input-group">
+          <label>Peso hoy (kg)</label>
+          <input type="number" id="peso-${filaIdx}" inputmode="decimal"
+            placeholder="${ultimo.peso!=='--'?ultimo.peso:'kg'}"
+            value="${pesoActual}"
+            oninput="marcarPendiente(${filaIdx})">
+        </div>
+        <div class="input-group">
+          <label>Reps hoy</label>
+          <input type="number" id="reps-${filaIdx}" inputmode="numeric"
+            placeholder="${ultimo.reps!=='--'?ultimo.reps:'reps'}"
+            value="${repsActual}"
+            oninput="marcarPendiente(${filaIdx})">
+        </div>
+        <button class="btn-ok" onclick="guardarEjercicio(${filaIdx})">OK</button>
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('contenido').innerHTML=html||
+    '<div class="no-data"><div class="icon">🏖️</div><p>Sin ejercicios para este día</p></div>';
+
+  actualizarFAB();
+}
+
+function seleccionarDia(i){diaIdx=i;renderizar();}
+
+function cambiarSemana(d){
+  const n=semana+d;
+  if(n<1||n>20) return;
+  semana=n;
+  renderizar();
+}
+
+function marcarPendiente(filaIdx){
+  const peso=document.getElementById(`peso-${filaIdx}`)?.value;
+  const reps=document.getElementById(`reps-${filaIdx}`)?.value;
+  if(peso||reps) pendientes[filaIdx]={peso,reps};
+  else delete pendientes[filaIdx];
+  actualizarFAB();
+}
+
+function actualizarFAB(){
+  document.getElementById('fab').disabled=Object.keys(pendientes).length===0;
+}
+
+async function guardarEjercicio(filaIdx){
+  const peso=document.getElementById(`peso-${filaIdx}`)?.value;
+  const reps=document.getElementById(`reps-${filaIdx}`)?.value;
+  if(!peso&&!reps){mostrarToast('Ingresa peso y/o reps');return;}
+  try{
+    const data=[];
+    if(peso) data.push({range:rangoA1(filaIdx,colPeso(semana)),values:[[peso]]});
+    if(reps) data.push({range:rangoA1(filaIdx,colReps(semana)),values:[[reps]]});
+    const res=await fetch(
+      `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchUpdate?key=${API_KEY}`,
+      {method:'POST',headers:{'Content-Type':'application/json'},
+       body:JSON.stringify({valueInputOption:'USER_ENTERED',data})}
+    );
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    if(!hoja[filaIdx]) hoja[filaIdx]=[];
+    while(hoja[filaIdx].length<=colReps(semana)) hoja[filaIdx].push('');
+    if(peso) hoja[filaIdx][colPeso(semana)]=peso;
+    if(reps) hoja[filaIdx][colReps(semana)]=reps;
+    delete pendientes[filaIdx];
+    document.getElementById(`card-${filaIdx}`)?.classList.add('guardado');
+    actualizarFAB();
+    mostrarToast('✓ Guardado');
+  }catch(e){mostrarToast('Error: '+e.message);}
+}
+
+async function guardarTodo(){
+  const filas=Object.keys(pendientes);
+  if(!filas.length) return;
+  const fab=document.getElementById('fab');
+  fab.disabled=true;
+  fab.textContent='GUARDANDO...';
+  try{
+    const data=[];
+    for(const fi of filas){
+      const {peso,reps}=pendientes[fi];
+      if(peso) data.push({range:rangoA1(+fi,colPeso(semana)),values:[[peso]]});
+      if(reps) data.push({range:rangoA1(+fi,colReps(semana)),values:[[reps]]});
+    }
+    const res=await fetch(
+      `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchUpdate?key=${API_KEY}`,
+      {method:'POST',headers:{'Content-Type':'application/json'},
+       body:JSON.stringify({valueInputOption:'USER_ENTERED',data})}
+    );
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    for(const fi of filas){
+      const {peso,reps}=pendientes[fi];
+      if(!hoja[+fi]) hoja[+fi]=[];
+      while(hoja[+fi].length<=colReps(semana)) hoja[+fi].push('');
+      if(peso) hoja[+fi][colPeso(semana)]=peso;
+      if(reps) hoja[+fi][colReps(semana)]=reps;
+      document.getElementById(`card-${fi}`)?.classList.add('guardado');
+    }
+    pendientes={};
+    mostrarToast(`✓ ${filas.length} ejercicio${filas.length>1?'s':''} guardado${filas.length>1?'s':''}`);
+  }catch(e){mostrarToast('Error: '+e.message);}
+  finally{fab.textContent='GUARDAR TODO';actualizarFAB();}
+}
+
+function mostrarToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+cargarHoja();
+</script>
+</body>
+</html>
