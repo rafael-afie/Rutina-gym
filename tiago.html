@@ -105,6 +105,7 @@
 const SHEET_ID = '1AfFPMVRGdaZLdYrAbubzOgMvwDDbywPIMqmqO6Sz7vE';
 const API_KEY  = 'AIzaSyBOlsOMe0hlfp5IaBxdCKtP_TPs6vZ5B1U';
 const SHEET    = 'Gym Tiago';
+const SHEET_URL = encodeURIComponent('Gym Tiago');
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxWMbBYadnjlk9Cgcl3OSORzxcaWcxBzSHFGa3n2BigdUR1L65DYa54EO7Y5J8B9PGA/exec';
 
 // Nombres de días que identifican separadores en col A
@@ -197,7 +198,7 @@ function detectarSemana(){
 // ─── Cargar hoja ──────────────────────────────────────────────────────────────
 async function cargarHoja(){
   try{
-    const url=`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${SHEET}?key=${API_KEY}`;
+    const url=`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${SHEET_URL}?key=${API_KEY}`;
     const r=await fetch(url);
     if(!r.ok) throw new Error(`HTTP ${r.status} — ${r.statusText}`);
     const d=await r.json();
