@@ -153,7 +153,7 @@ function parsearHoja(){
     if(!celda) continue;
 
     // ¿Es un separador de día?
-    const esdia = NOMBRES_DIAS.some(d => celda.toLowerCase().startsWith(d));
+    const esdia = NOMBRES_DIAS.some(d => celda.toLowerCase().includes(d));
     if(esdia){
       diaActual = { label: `${numDia} · ${celda}`, filas: [] };
       dias.push(diaActual);
