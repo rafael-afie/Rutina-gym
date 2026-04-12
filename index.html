@@ -105,6 +105,7 @@
 const SHEET_ID = '1AfFPMVRGdaZLdYrAbubzOgMvwDDbywPIMqmqO6Sz7vE';
 const API_KEY  = 'AIzaSyBOlsOMe0hlfp5IaBxdCKtP_TPs6vZ5B1U';
 const SHEET    = 'Gym';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxWMbBYadnjlk9Cgcl3OSORzxcaWcxBzSHFGa3n2BigdUR1L65DYa54EO7Y5J8B9PGA/exec';
 
 // Nombres de días que identifican separadores en col A
 const NOMBRES_DIAS = ['lunes','martes','miércoles','miercoles','jueves','viernes','sábado','sabado','domingo'];
@@ -314,15 +315,13 @@ async function guardarEjercicio(filaIdx){
   const reps=document.getElementById(`reps-${filaIdx}`)?.value;
   if(!peso&&!reps){mostrarToast('Ingresa peso y/o reps');return;}
   try{
-    const data=[];
-    if(peso) data.push({range:rangoA1(filaIdx,colPeso(semana)),values:[[peso]]});
-    if(reps) data.push({range:rangoA1(filaIdx,colReps(semana)),values:[[reps]]});
-    const res=await fetch(
-      `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchUpdate?key=${API_KEY}`,
-      {method:'POST',headers:{'Content-Type':'application/json'},
-       body:JSON.stringify({valueInputOption:'USER_ENTERED',data})}
-    );
-    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    const escrituras=[];
+    if(peso) escrituras.push({sheet:SHEET, fila:filaIdx+1, col:colPeso(semana)+1, valor:peso});
+    if(reps) escrituras.push({sheet:SHEET, fila:filaIdx+1, col:colReps(semana)+1, valor:reps});
+    for(const e of escrituras){
+      await fetch(SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain'},
+        body:JSON.stringify(e)});
+    }
     if(!hoja[filaIdx]) hoja[filaIdx]=[];
     while(hoja[filaIdx].length<=colReps(semana)) hoja[filaIdx].push('');
     if(peso) hoja[filaIdx][colPeso(semana)]=peso;
@@ -341,20 +340,12 @@ async function guardarTodo(){
   fab.disabled=true;
   fab.textContent='GUARDANDO...';
   try{
-    const data=[];
     for(const fi of filas){
       const {peso,reps}=pendientes[fi];
-      if(peso) data.push({range:rangoA1(+fi,colPeso(semana)),values:[[peso]]});
-      if(reps) data.push({range:rangoA1(+fi,colReps(semana)),values:[[reps]]});
-    }
-    const res=await fetch(
-      `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchUpdate?key=${API_KEY}`,
-      {method:'POST',headers:{'Content-Type':'application/json'},
-       body:JSON.stringify({valueInputOption:'USER_ENTERED',data})}
-    );
-    if(!res.ok) throw new Error(`HTTP ${res.status}`);
-    for(const fi of filas){
-      const {peso,reps}=pendientes[fi];
+      if(peso) await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain'},
+        body:JSON.stringify({sheet:SHEET,fila:+fi+1,col:colPeso(semana)+1,valor:peso})});
+      if(reps) await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain'},
+        body:JSON.stringify({sheet:SHEET,fila:+fi+1,col:colReps(semana)+1,valor:reps})});
       if(!hoja[+fi]) hoja[+fi]=[];
       while(hoja[+fi].length<=colReps(semana)) hoja[+fi].push('');
       if(peso) hoja[+fi][colPeso(semana)]=peso;
