@@ -154,9 +154,9 @@ function parsearHoja(){
     if(!celda) continue;
 
     // ¿Es un separador de día?
-    const esdia = NOMBRES_DIAS.some(d => celda.toLowerCase().includes(d));
+    const esdia = /^d[ií]a\s*\d+/i.test(celda) || NOMBRES_DIAS.some(d => celda.toLowerCase().includes(d));
     if(esdia){
-      diaActual = { label: `${numDia} · ${celda}`, filas: [] };
+      diaActual = { label: /^d[ií]a/i.test(celda) ? celda : `${numDia} · ${celda}`, filas: [] };
       dias.push(diaActual);
       numDia++;
       continue;
@@ -191,7 +191,10 @@ function detectarSemana(){
     }
     if(tiene) ultima=s; else break;
   }
-  semana = ultima>0 ? Math.min(ultima+1, totalSemanas+1) : 1;
+  const completa = ultima>0 && dias.every(d => d.filas.some(fi => {
+    const f=hoja[fi]||[]; return f[colPeso(ultima)] && f[colReps(ultima)];
+  }));
+  semana = ultima===0 ? 1 : (completa ? Math.min(ultima+1, totalSemanas) : ultima);
 }
 
 // ─── Cargar hoja ──────────────────────────────────────────────────────────────
@@ -223,8 +226,9 @@ function getUltimo(filaIdx){
 
 // ─── Renderizar ───────────────────────────────────────────────────────────────
 function renderizar(){
-  document.getElementById('semana-badge').textContent=`SEM ${semana}`;
-  document.getElementById('semana-titulo').textContent=`SEMANA ${semana}`;
+  const etiqueta=((hoja[0]||[])[colPeso(semana)]||`Semana ${semana}`).toString().toUpperCase();
+  document.getElementById('semana-badge').textContent=etiqueta;
+  document.getElementById('semana-titulo').textContent=etiqueta;
 
   document.getElementById('day-selector').innerHTML=dias.map((d,i)=>
     `<button class="day-btn${i===diaIdx?' active':''}" onclick="seleccionarDia(${i})">${d.label}</button>`
@@ -270,7 +274,7 @@ function renderizar(){
           <label>Peso hoy (kg)</label>
           <input type="number" id="peso-${filaIdx}" inputmode="decimal"
             placeholder="${ultimo.peso!=='--'?ultimo.peso:'kg'}"
-            value="${pesoActual}"
+            value="${String(pesoActual).replace(',','.')}"
             oninput="marcarPendiente(${filaIdx})">
         </div>
         <div class="input-group">
